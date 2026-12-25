@@ -1,3 +1,13 @@
+# Happier with automatic Direct history
+
+Select **Direct** to browse recent sessions from online machines in one searchable list. Rows include the provider, age or activity, project folder and machine. Open a row to link it. No bulk import is required.
+
+[Using the sidebar and future work](./DIRECT-SIDEBAR.md) ? [Original project](https://github.com/happier-dev/happier)
+
+This independent fork targets the v0.2.29 relay. Upstream download links below install the original clients.
+
+---
+
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/logotype-white.svg" />

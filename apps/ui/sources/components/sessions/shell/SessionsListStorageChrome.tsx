@@ -25,6 +25,8 @@ const stylesheet = StyleSheet.create(() => ({
 export type SessionsListStorageChromeProps = Readonly<{
     directSessionsEnabled: boolean;
     storageKind: SessionStorageKind;
+    showLinked?: boolean;
+    onToggleLinked?: () => void;
     onSelectStorageKind: (storageKind: SessionStorageKind) => void;
 }>;
 
@@ -51,12 +53,19 @@ export const SessionsListStorageChrome = React.memo((props: SessionsListStorageC
                     <Item
                         testID="direct-sessions-browse-button"
                         title={t('directSessions.browseOpenExisting')}
-                        subtitle={t('directSessions.browseActionSubtitle')}
+                        subtitle={props.onToggleLinked ? undefined : t('directSessions.browseActionSubtitle')}
                         icon={<Icon name="folder-open" size={20} color={theme.colors.text.secondary} />}
                         onPress={() => {
                             router.push('/direct/browse');
                         }}
                     />
+                    {props.onToggleLinked && (
+                        <Item
+                            title={props.showLinked ? t('directSessions.browseCandidates') : t('zen.view.linkedSessions')}
+                            icon={<Icon name={props.showLinked ? 'list' : 'link'} size={20} color={theme.colors.text.secondary} />}
+                            onPress={props.onToggleLinked}
+                        />
+                    )}
                 </ItemGroup>
             ) : null}
         </>

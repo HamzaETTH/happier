@@ -1,3 +1,4 @@
+vi.mock('@/components/sessions/directSessions/browse/DirectFeed', () => ({ DirectFeed: 'DirectFeed' }));
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

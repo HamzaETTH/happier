@@ -1,3 +1,4 @@
+import { DirectFeed } from '@/components/sessions/directSessions/browse/DirectFeed';
 import * as React from 'react';
 import { View } from 'react-native';
 import { usePathname } from 'expo-router';
@@ -219,11 +220,15 @@ const SessionsListWrapperContent = React.memo((props: { pathname: string; surfac
         ?? (paneStateMatchesStorageKind && paneStateMatchesSource ? paneState : EMPTY_SESSIONS_LIST_PANE_STATE);
     const { sessionListViewData, visibleSessionCount, hasHiddenInactiveSessions } = displayPaneState;
     const styles = stylesheet;
+    const [showLinked, setShowLinked] = React.useState(false);
+    const toggleLinked = React.useCallback(() => setShowLinked(previous => !previous), []);
     const storageChrome = (
         <SessionsListStorageChrome
             directSessionsEnabled={directSessionsEnabled}
             storageKind={activeTab}
             onSelectStorageKind={setStorageKind}
+            showLinked={showLinked}
+            onToggleLinked={toggleLinked}
         />
     );
     const sessionListContent = React.useMemo(
@@ -243,7 +248,14 @@ const SessionsListWrapperContent = React.memo((props: { pathname: string; surfac
     }
 
     let content: React.ReactNode;
-    if (sessionListViewData === null) {
+    if (directSessionsEnabled && activeTab === 'direct' && !showLinked) {
+        content = (
+            <View style={styles.container}>
+                {storageChrome}
+                {surfaceOwnership.dataActive ? <DirectFeed /> : null}
+            </View>
+        );
+    } else if (sessionListViewData === null) {
         content = (
             <View style={styles.container}>
                 {storageChrome}

@@ -132,6 +132,17 @@ vi.mock('@/sync/ops/machineDirectSessions', () => ({
     machineDirectSessionLinkEnsure: linkEnsureSpy,
 }));
 
+vi.mock('@/hooks/server/useActiveServerSnapshot', () => ({
+    useActiveServerSnapshot: () => ({ serverId: 'relay-a' }),
+}));
+vi.mock('@/components/ui/lists/flashListCompat/FlashListCompat', () => ({
+    FlashList: ({ data, renderItem, keyExtractor }: any) => (
+        <>{data.slice(0, 12).map((item: unknown) => (
+            <React.Fragment key={keyExtractor(item)}>{renderItem({ item })}</React.Fragment>
+        ))}</>
+    ),
+}));
+
 const directSessionsBrowseScreenModulePromise = import('./DirectSessionsBrowseScreen');
 
 type DropdownTriggerPresentation = Readonly<{
@@ -193,6 +204,51 @@ describe('DirectSessionsBrowseScreen', () => {
         modalAlertSpy.mockClear();
         modalConfirmSpy.mockClear();
         modalConfirmSpy.mockResolvedValue(true);
+    });
+
+    it('discovers providers on active machines and links only the row selected', async () => {
+        await directSessionsBrowseScreenModulePromise;
+        const { DirectFeed } = await import('./DirectFeed');
+        const screen = await renderScreen(<DirectFeed />);
+        await flushHookEffects();
+        expect(candidatesListSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ providerId: 'codex', machineId: 'machine-1' }),
+            { serverId: 'relay-a' },
+        );
+        expect(candidatesListSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ providerId: 'claude', machineId: 'machine-1' }),
+            { serverId: 'relay-a' },
+        );
+        expect(candidatesListSpy).not.toHaveBeenCalledWith(
+            expect.objectContaining({ machineId: 'machine-2' }), expect.anything(),
+        );
+        expect(linkEnsureSpy).not.toHaveBeenCalled();
+        const rows = screen.findAllByType('Item' as any);
+        expect(rows.length).toBeGreaterThan(1);
+        const codex = rows.find(row => /codex/i.test(row.props.subtitle))!;
+        expect(codex.props.subtitle).toContain('MacBook Pro');
+        await act(async () => { codex.props.onPress(); });
+        expect(linkEnsureSpy).toHaveBeenCalledOnce();
+        expect(linkEnsureSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ machineId: 'machine-1', providerId: 'codex' }),
+            { serverId: 'relay-a' },
+        );
+        await screen.unmount();
+    });
+
+    it('filters by machine identity and returns to all sources', async () => {
+        await directSessionsBrowseScreenModulePromise;
+        machinesState[1].active = true;
+        const { DirectFeed } = await import('./DirectFeed');
+        const screen = await renderScreen(<DirectFeed />);
+        await flushHookEffects();
+        const subtitles = () => screen.findAllByType('Item' as any).map(row => row.props.subtitle);
+        expect(subtitles().some(s => s.includes('Linux Box'))).toBe(true);
+        await act(async () => screen.findByProps({ testID: 'direct-host-machine-1' }).props.onPress());
+        expect(subtitles().every(s => s.includes('MacBook Pro'))).toBe(true);
+        await act(async () => screen.findByProps({ testID: 'direct-host-all' }).props.onPress());
+        expect(subtitles().some(s => s.includes('Linux Box'))).toBe(true);
+        await screen.unmount();
     });
 
     it('loads candidates for the default machine and provider', async () => {

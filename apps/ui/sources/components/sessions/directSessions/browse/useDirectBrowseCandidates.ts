@@ -66,6 +66,7 @@ export function useDirectBrowseCandidates(params: Readonly<{
     providerId: DirectSessionsProviderId | null;
     source: DirectSessionsSource | null;
     searchTerm?: string;
+    refreshHead?: boolean;
 }>) {
     const { machineId, providerId, searchTerm, source, serverId } = params;
 
@@ -136,7 +137,7 @@ export function useDirectBrowseCandidates(params: Readonly<{
             })) satisfies readonly DirectBrowseCandidate[];
 
             setCandidates((current) => {
-                if (mode === 'append') return [...current, ...nextItems];
+                if (mode === 'append') return mergeDirectBrowseCandidates(current, nextItems);
                 if (mode === 'merge') return mergeDirectBrowseCandidates(current, nextItems);
                 return nextItems;
             });
@@ -204,6 +205,37 @@ export function useDirectBrowseCandidates(params: Readonly<{
         if (!nextCursor || loadingMore) return;
         await loadCandidates({ cursor: nextCursor, append: true });
     }, [loadCandidates, loadingMore, nextCursor]);
+
+    // A background refresh never advances the paging cursor or erases an older page.
+    const busy = React.useRef(false);
+    React.useEffect(() => {
+        if (!params.refreshHead || !machineId || !providerId || !source || searchTerm || loading || loadingMore) return;
+        let disposed = false;
+        const refresh = async () => {
+            if (busy.current || (typeof document !== 'undefined' && document.hidden)) return;
+            busy.current = true;
+            try {
+                const result = await machineDirectSessionsCandidatesList(
+                    { machineId, providerId, source, limit: CANDIDATES_PAGE_LIMIT },
+                    serverId ? { serverId } : undefined,
+                );
+                if (disposed) return;
+                if (!result.ok) {
+                    setError(result.error);
+                    return;
+                }
+                setError(null);
+                setCandidates(previous => mergeDirectBrowseCandidates(previous, result.candidates));
+                if (!candidates.length) setNextCursor(result.nextCursor ?? null);
+            } catch {
+                if (!disposed) setError(t('directSessions.browseFailedToLoad'));
+            } finally {
+                busy.current = false;
+            }
+        };
+        const timer = setInterval(refresh, 60_000);
+        return () => { disposed = true; clearInterval(timer); };
+    }, [params.refreshHead, machineId, providerId, source, serverId, searchTerm, loading, loadingMore, candidates.length]);
 
     const removeCandidate = React.useCallback((remoteSessionId: string) => {
         setCandidates((current) => current.filter((candidate) => candidate.remoteSessionId !== remoteSessionId));

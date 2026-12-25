@@ -1,3 +1,4 @@
+vi.mock('@/components/sessions/directSessions/browse/DirectFeed', () => ({ DirectFeed: 'DirectFeed' }));
 import React from 'react';
 import { act } from 'react-test-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -259,6 +260,9 @@ describe('SessionsListWrapper (empty state)', () => {
         expect(sessionListState.storageKinds.every((kind) => kind === 'direct')).toBe(true);
         expect(() => screen.findByType('SessionsListStorageChrome' as any)).not.toThrow();
         expect(screen.findByType('SessionsListStorageChrome' as any).props.storageKind).toBe('direct');
+        expect(screen.findAllByType('DirectFeed' as any)).toHaveLength(1);
+        await act(async () => { screen.findByType('SessionsListStorageChrome' as any).props.onToggleLinked(); });
+        expect(screen.findAllByType('DirectFeed' as any)).toHaveLength(0);
         expect(screen.findByType('SessionsListContent' as any).props.storageKind).toBe('direct');
         expect(screen.findByType('SessionsListContent' as any).props.data).toBe(sessionListState.data);
 
@@ -310,6 +314,9 @@ describe('SessionsListWrapper (empty state)', () => {
 
         expect(() => screen.findByType('SessionsListStorageChrome' as any)).not.toThrow();
         expect(screen.findByType('SessionsListStorageChrome' as any).props.storageKind).toBe('direct');
+        expect(screen.findAllByType('DirectFeed' as any)).toHaveLength(1);
+        await act(async () => { screen.findByType('SessionsListStorageChrome' as any).props.onToggleLinked(); });
+        expect(screen.findAllByType('DirectFeed' as any)).toHaveLength(0);
         expect(screen.findByType('SessionsListContent' as any).props.storageKind).toBe('direct');
 
         await screen.unmount();
@@ -324,6 +331,9 @@ describe('SessionsListWrapper (empty state)', () => {
 
         expect(sessionListState.paneHookCalls).toBeGreaterThanOrEqual(1);
         expect(sessionListState.storageKinds.every((kind) => kind === 'direct')).toBe(true);
+        expect(screen.findAllByType('DirectFeed' as any)).toHaveLength(1);
+        await act(async () => { screen.findByType('SessionsListStorageChrome' as any).props.onToggleLinked(); });
+        expect(screen.findAllByType('DirectFeed' as any)).toHaveLength(0);
         expect(screen.findByType('SessionsListContent' as any).props.data).toBe(sessionListState.data);
 
         await screen.unmount();

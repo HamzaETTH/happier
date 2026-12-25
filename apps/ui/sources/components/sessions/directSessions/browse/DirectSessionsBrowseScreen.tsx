@@ -13,20 +13,18 @@ import { ItemList } from '@/components/ui/lists/ItemList';
 import { PopoverScope } from '@/components/ui/popover';
 import { Modal } from '@/modal';
 import { useAllMachines } from '@/sync/domains/state/storage';
-import { machineDirectSessionCandidateDelete, machineDirectSessionLinkEnsure, machineLocalHistory } from '@/sync/ops/machineDirectSessions';
+import { machineDirectSessionCandidateDelete, machineLocalHistory } from '@/sync/ops/machineDirectSessions';
 import { useProfile, useSettings } from '@/sync/store/hooks';
 import type { Theme } from '@/theme';
 import { t } from '@/text';
 
-import { readDirectBrowseCandidatePath } from './buildDirectBrowseCandidatePresentation';
+import { linkDirectCandidate } from './linkDirectCandidate';
 import { getPreferredDirectBrowseProviderId } from './getPreferredDirectBrowseProviderId';
 import {
     listDirectBrowseProviderIds,
-    resolveDirectBrowseLinkEnsureRequestExtras,
     resolveDirectBrowseSourceOptions,
 } from './resolveDirectBrowseSourceOptions';
 import { DirectBrowseCandidatesList } from './DirectBrowseCandidatesList';
-import { shouldUseCandidateSource } from './shouldUseCandidateSource';
 import { useDirectBrowseCandidates, type DirectBrowseCandidate } from './useDirectBrowseCandidates';
 import { Icon } from '@/components/ui/icons/Icon';
 
@@ -292,31 +290,9 @@ export const DirectSessionsBrowseScreen = React.memo((props: Readonly<{
         }
         setLinkingSessionId(candidate.remoteSessionId);
         try {
-            const linkEnsureExtras = resolveDirectBrowseLinkEnsureRequestExtras({
-                providerId: selectedProviderId,
-                source: selectedSource,
-                candidate,
-            });
-            const candidateSource = linkEnsureExtras.source && typeof linkEnsureExtras.source === 'object'
-                ? (linkEnsureExtras.source as DirectSessionsSource)
-                : undefined;
-            const effectiveSource: DirectSessionsSource = candidateSource && shouldUseCandidateSource(selectedSource, candidateSource)
-                ? candidateSource
-                : selectedSource;
-            const request = {
-                machineId: effectiveSelectedMachineId,
-                providerId: selectedProviderId,
-                remoteSessionId: candidate.remoteSessionId,
-                ...(candidate.title ? { titleHint: candidate.title } : {}),
-                ...(candidate.createdAtMs !== undefined ? { sourceCreatedAtMs: candidate.createdAtMs } : {}),
-                sourceUpdatedAtMs: candidate.updatedAtMs,
-                ...(readDirectBrowseCandidatePath(candidate.details) ? { directoryHint: readDirectBrowseCandidatePath(candidate.details)! } : {}),
-                ...linkEnsureExtras,
-                source: effectiveSource,
-            };
-            const result = lockScope?.serverId
-                ? await machineDirectSessionLinkEnsure(request, { serverId: lockScope.serverId })
-                : await machineDirectSessionLinkEnsure(request);
+            const result = await linkDirectCandidate(
+                effectiveSelectedMachineId, selectedProviderId, selectedSource, candidate, lockScope?.serverId,
+            );
             if (!result.ok) {
                 Modal.alert(t('common.error'), result.error);
                 return;

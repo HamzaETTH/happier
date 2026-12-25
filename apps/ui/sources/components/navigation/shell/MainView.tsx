@@ -1,3 +1,4 @@
+import { DirectFeed } from '@/components/sessions/directSessions/browse/DirectFeed';
 import * as React from 'react';
 import { View, Pressable } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
@@ -316,16 +317,27 @@ const SidebarMainViewContent = React.memo(function SidebarMainViewContent({
         router.push({ pathname: '/new', params: { draftId, draftOrigin } });
     }, [resolveNewSessionOrdinaryEntryRoute, router]);
 
+    const [showLinked, setShowLinked] = React.useState(false);
+    const toggleLinked = React.useCallback(() => setShowLinked(previous => !previous), []);
     const storageChrome = (
         <SessionsListStorageChrome
             directSessionsEnabled={directSessionsEnabled}
             storageKind={storageKind}
             onSelectStorageKind={setStorageKind}
+            showLinked={showLinked}
+            onToggleLinked={toggleLinked}
         />
     );
 
     let content: React.ReactNode;
-    if (sessionListViewData === null) {
+    if (directSessionsEnabled && storageKind === 'direct' && !showLinked) {
+        content = (
+            <View style={styles.sidebarContainer}>
+                {storageChrome}
+                {surfaceOwnership.dataActive ? <DirectFeed /> : null}
+            </View>
+        );
+    } else if (sessionListViewData === null) {
         content = (
             <View style={styles.sidebarContainer}>
                 {storageChrome}
