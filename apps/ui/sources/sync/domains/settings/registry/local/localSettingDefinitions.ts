@@ -530,6 +530,12 @@ export const LOCAL_SETTING_DEFINITIONS = defineSettingDefinitions({
         storageScope: 'local',
         analytics: { trackCurrentState: true, trackChanges: true, valueKind: 'enum', privacy: 'safe', identityScope: 'device_user' },
     },
+    sessionsListUnifiedDirectHistory: {
+        schema: z.boolean().catch(true),
+        default: true,
+        description: 'Show provider history from online machines in the Direct tab on this device',
+        storageScope: 'local',
+    },
     sessionsListStorageTab: {
         schema: z.enum(['persisted', 'direct']),
         default: 'persisted',

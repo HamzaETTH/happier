@@ -7099,6 +7099,8 @@ export const pl: TranslationStructure = {
   directSessions: {
     browseTitle: "Przeglądaj sesje dostawcy",
     browseOpenExisting: "Przeglądaj sesje dostawcy",
+    unifiedHistory: "Wspólna historia sesji bezpośrednich",
+    unifiedHistorySubtitle: "Na tym urządzeniu pokazuj sesje ze wszystkich maszyn online na karcie Bezpośrednie",
     browseActionSubtitle: "Wybierz maszynę, dostawcę i sesję, aby otworzyć ją tutaj.",
     browseFiltersTitle: "Wybierz źródło",
     browseMachines: "Maszyny",

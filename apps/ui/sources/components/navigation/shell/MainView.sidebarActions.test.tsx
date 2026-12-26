@@ -37,6 +37,7 @@ const directSessionsFeatureState = vi.hoisted(() => ({
 }));
 
 const localSettingsState = vi.hoisted(() => ({
+    sessionsListUnifiedDirectHistory: true,
     sessionsListStorageTab: 'persisted' as 'persisted' | 'direct',
 }));
 const platformState = vi.hoisted(() => ({
@@ -81,11 +82,12 @@ installNavigationShellCommonModuleMocks({
         };
     },
     storage: async (importOriginal) => {
-        const { createPartialStorageModuleMock } = await import('@/dev/testkit/mocks/storage');
+        const { createPartialStorageModuleMock, createUseLocalSettingMock } = await import('@/dev/testkit/mocks/storage');
         return createPartialStorageModuleMock(importOriginal, {
             useFriendRequests: () => [],
             useSocketStatus: () => ({ status: 'connected' }),
             useRealtimeStatus: () => ({ status: 'idle' }),
+            useLocalSetting: createUseLocalSettingMock({ values: localSettingsState }),
             useLocalSettingMutable: (name: string) => {
                 if (name === 'sessionsListStorageTab') {
                     return [localSettingsState.sessionsListStorageTab, setSessionsListStorageTabSpy] as const;
@@ -278,6 +280,7 @@ describe('MainView sidebar actions', () => {
         sessionListHookState.visibleSessionListPaneStateOptions = [];
         emptyStateState.hasHiddenInactiveSessions = false;
         directSessionsFeatureState.enabled = false;
+        localSettingsState.sessionsListUnifiedDirectHistory = true;
         localSettingsState.sessionsListStorageTab = 'persisted';
         platformState.isTablet = true;
         routerState.pathname = '/';
@@ -485,6 +488,18 @@ describe('MainView sidebar actions', () => {
         expect(tabState.setActiveTab).not.toHaveBeenCalled();
         expect(routerReplaceSpy).not.toHaveBeenCalledWith('/settings');
         expect(() => renderedHeaderRight.findByProps({ testID: 'main-header-start-new-session' })).not.toThrow();
+    });
+
+    it('keeps linked sessions and manual browsing in the sidebar when unified history is off', async () => {
+        directSessionsFeatureState.enabled = true;
+        localSettingsState.sessionsListStorageTab = 'direct';
+        localSettingsState.sessionsListUnifiedDirectHistory = false;
+        sessionListState.data = [{ type: 'session', session: { id: 'linked' } }];
+
+        const screen = await renderScreen(<MainView variant="sidebar" />);
+        expect(screen.tree.findAllByType('DirectFeed')).toHaveLength(0);
+        expect(screen.tree.findByType('SessionsListContent').props.storageKind).toBe('direct');
+        expect(screen.tree.findByProps({ testID: 'direct-sessions-browse-button' }).props.subtitle).toBeTruthy();
     });
 
     it('renders direct session storage tabs in the sidebar empty state when direct sessions are enabled', async () => {

@@ -6746,6 +6746,8 @@ export const en = {
     directSessions: {
         browseTitle: 'Browse provider sessions',
         browseOpenExisting: 'Browse provider sessions',
+        unifiedHistory: "Unified Direct history",
+        unifiedHistorySubtitle: "Show sessions from all online machines in the Direct tab on this device",
         browseActionSubtitle: 'Choose a machine, provider, and session to open it here.',
         browseFiltersTitle: 'Select source',
         browseMachines: 'Machines',

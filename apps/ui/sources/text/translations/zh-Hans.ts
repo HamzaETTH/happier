@@ -6877,6 +6877,8 @@ export const zhHans: TranslationStructure = {
   directSessions: {
     browseTitle: "浏览提供方会话",
     browseOpenExisting: "浏览提供方会话",
+    unifiedHistory: "合并显示直连会话记录",
+    unifiedHistorySubtitle: "在此设备的“直连”标签页中显示所有在线机器的会话",
     browseActionSubtitle: "选择一台机器、一个提供方和一个会话，以便在这里打开。",
     browseFiltersTitle: "选择来源",
     browseMachines: "机器",

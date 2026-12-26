@@ -282,6 +282,16 @@ describe('localSettingsParse', () => {
         expect(tooBig.uiFontScale).toBeLessThanOrEqual(2.5);
     });
 
+    it('enables unified Direct history on upgrade and keeps an explicit opt-out', () => {
+        const existing = localSettingsParse({ sessionsListStorageTab: 'direct' });
+        expect(existing.sessionsListUnifiedDirectHistory).toBe(true);
+        const disabled = applyLocalSettings(existing, { sessionsListUnifiedDirectHistory: false });
+        expect(localSettingsParse(JSON.parse(JSON.stringify(disabled)))).toMatchObject({
+            sessionsListStorageTab: 'direct',
+            sessionsListUnifiedDirectHistory: false,
+        });
+    });
+
     it('accepts direct sessions list tab selection', () => {
         const parsed = localSettingsParse({ sessionsListStorageTab: 'direct' });
         expect(parsed.sessionsListStorageTab).toBe('direct');

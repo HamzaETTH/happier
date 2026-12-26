@@ -6125,6 +6125,8 @@ const zhHantOverrides: DeepPartial<TranslationStructure> = {
     directSessions: {
         browseTitle: "瀏覽提供者工作階段",
         browseOpenExisting: "瀏覽提供者工作階段",
+        unifiedHistory: "整合直接工作階段記錄",
+        unifiedHistorySubtitle: "在此裝置的「直接」分頁顯示所有線上機器的工作階段",
         browseActionSubtitle: "選擇機器、提供者與工作階段，以便在這裡開啟。",
         browseFiltersTitle: "選擇來源",
         browseMachines: "機器",

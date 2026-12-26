@@ -7349,6 +7349,8 @@ localTailscale: {
   directSessions: {
     browseTitle: "プロバイダー セッションを参照",
     browseOpenExisting: "プロバイダー セッションを参照",
+    unifiedHistory: "ダイレクト履歴をまとめて表示",
+    unifiedHistorySubtitle: "この端末の「ダイレクト」タブにオンラインの全マシンのセッションを表示します",
     browseActionSubtitle: "ここで開くマシン、プロバイダー、セッションを選択します。",
     browseFiltersTitle: "ソースを選択",
     browseMachines: "マシン",

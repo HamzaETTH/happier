@@ -29,6 +29,8 @@ const featureDecisionState = vi.hoisted(() => ({
     enabled: false,
 }));
 const storageKindState = vi.hoisted(() => ({
+    sessionsListUnifiedDirectHistory: true,
+    listeners: new Set<() => void>(),
     storageKind: 'persisted' as 'persisted' | 'direct',
     setStorageKind: vi.fn(),
 }));
@@ -85,8 +87,16 @@ installSessionShellCommonModuleMocks({
         }).module;
     },
     storage: async () => {
-        const { createStorageModuleStub } = await import('@/dev/testkit/mocks/storage');
+        const { createStorageModuleStub, createUseLocalSettingMock } = await import('@/dev/testkit/mocks/storage');
+        const readLocalSetting = createUseLocalSettingMock({ values: storageKindState });
         return createStorageModuleStub({
+            useLocalSetting: (key: Parameters<typeof readLocalSetting>[0]) => React.useSyncExternalStore(
+                (listener) => {
+                    storageKindState.listeners.add(listener);
+                    return () => { storageKindState.listeners.delete(listener); };
+                },
+                () => readLocalSetting(key),
+            ),
             useActiveServerAccountScope: () => accountScopeState.scope,
             useLocalSettingMutable: () => [storageKindState.storageKind, storageKindState.setStorageKind],
         });
@@ -199,6 +209,7 @@ describe('SessionsListWrapper (empty state)', () => {
         emptyStateState.hasHiddenInactiveSessions = false;
         featureDecisionState.enabled = false;
         storageKindState.storageKind = 'persisted';
+        storageKindState.sessionsListUnifiedDirectHistory = true;
         storageKindState.setStorageKind.mockReset();
         serverSelectionState.selection = {
             activeTarget: { kind: 'server', id: 'server-a', serverId: 'server-a' },
@@ -266,6 +277,30 @@ describe('SessionsListWrapper (empty state)', () => {
         expect(screen.findByType('SessionsListContent' as any).props.storageKind).toBe('direct');
         expect(screen.findByType('SessionsListContent' as any).props.data).toBe(sessionListState.data);
 
+        await screen.unmount();
+    });
+
+    it('unmounts unified history and hides its view switch when disabled on this device', async () => {
+        featureDecisionState.enabled = true;
+        storageKindState.storageKind = 'direct';
+        sessionListState.data = [{ type: 'session', session: { id: 'linked' } }];
+        const screen = await renderSessionsListWrapper();
+        expect(screen.findAllByType('DirectFeed' as any)).toHaveLength(1);
+
+        const setUnifiedHistory = async (enabled: boolean) => act(async () => {
+            storageKindState.sessionsListUnifiedDirectHistory = enabled;
+            storageKindState.listeners.forEach(listener => listener());
+        });
+        await setUnifiedHistory(false);
+        expect(screen.findAllByType('DirectFeed' as any)).toHaveLength(0);
+        expect(screen.findByType('SessionsListStorageChrome' as any).props.onToggleLinked).toBeUndefined();
+        expect(screen.findByType('SessionsListContent' as any).props.storageKind).toBe('direct');
+        await setUnifiedHistory(true);
+        expect(screen.findAllByType('DirectFeed' as any)).toHaveLength(1);
+        await act(async () => { screen.findByType('SessionsListStorageChrome' as any).props.onToggleLinked(); });
+        await setUnifiedHistory(false);
+        await setUnifiedHistory(true);
+        expect(screen.findAllByType('DirectFeed' as any)).toHaveLength(1);
         await screen.unmount();
     });
 

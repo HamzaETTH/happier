@@ -117,7 +117,7 @@ const ActiveSessionsListPaneStateSubscriber = React.memo((props: Readonly<{
 const SessionsListWrapperContent = React.memo((props: { pathname: string; surfaceRoutePathname: string }) => {
     const { theme } = useUnistyles();
     const isFocused = useIsFocused();
-    const { directSessionsEnabled, storageKind: activeTab, storageFilter: storageKind, setStorageKind } = useSessionListStorageKind();
+    const { directSessionsEnabled, storageKind: activeTab, storageFilter: storageKind, setStorageKind, showDirectFeed, toggleLinked } = useSessionListStorageKind();
     const newSessionDrafts = useNewSessionDraftProjections();
     const pathname = props.pathname;
     const surfaceRoutePathname = props.surfaceRoutePathname;
@@ -220,14 +220,12 @@ const SessionsListWrapperContent = React.memo((props: { pathname: string; surfac
         ?? (paneStateMatchesStorageKind && paneStateMatchesSource ? paneState : EMPTY_SESSIONS_LIST_PANE_STATE);
     const { sessionListViewData, visibleSessionCount, hasHiddenInactiveSessions } = displayPaneState;
     const styles = stylesheet;
-    const [showLinked, setShowLinked] = React.useState(false);
-    const toggleLinked = React.useCallback(() => setShowLinked(previous => !previous), []);
     const storageChrome = (
         <SessionsListStorageChrome
             directSessionsEnabled={directSessionsEnabled}
             storageKind={activeTab}
             onSelectStorageKind={setStorageKind}
-            showLinked={showLinked}
+            showLinked={!showDirectFeed}
             onToggleLinked={toggleLinked}
         />
     );
@@ -248,7 +246,7 @@ const SessionsListWrapperContent = React.memo((props: { pathname: string; surfac
     }
 
     let content: React.ReactNode;
-    if (directSessionsEnabled && activeTab === 'direct' && !showLinked) {
+    if (showDirectFeed) {
         content = (
             <View style={styles.container}>
                 {storageChrome}

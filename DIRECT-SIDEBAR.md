@@ -2,6 +2,12 @@
 
 This fork starts from Happier server-v0.2.29. The goal is one place to find work started in a terminal, a desktop client or Happier. You can keep launching agents the way you do today.
 
+## Turning unified history on or off
+
+Go to **Settings → Session → Session list organization → Unified Direct history**. The switch is on by default when Direct sessions are available. Each device remembers its own choice.
+
+Turn it off to show linked sessions and stop automatic discovery and refresh in the Direct tab. **Browse provider sessions** still works. Changing this setting keeps your existing links and session history.
+
 ## Using the library
 
 1. Pair a machine and start its Happier daemon. Select **Direct** in the session list.

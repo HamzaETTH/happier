@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/forms/Switch';
 import { DropdownMenu } from '@/components/ui/forms/dropdown/DropdownMenu';
 import { t } from '@/text';
 import { useLocalSettingMutable, useSettingMutable } from '@/sync/domains/state/storage';
+import { useFeatureEnabled } from '@/hooks/server/useFeatureEnabled';
 import { useDeviceType } from '@/utils/platform/responsive';
 import {
     normalizeSessionListAttentionPromotionMode,
@@ -69,6 +70,8 @@ export default React.memo(function SessionSettingsScreen() {
     const [mobileWorkspaceExperience, setMobileWorkspaceExperience] = useSettingMutable('mobileWorkspaceExperienceV1');
     const [cockpitSwipeNavigationEnabled, setCockpitSwipeNavigationEnabled] = useSettingMutable('sessionCockpitSwipeNavigationEnabled');
     const [sessionListOrderingModeV1, setSessionListOrderingModeV1] = useSettingMutable('sessionListOrderingModeV1');
+    const directSessionsEnabled = useFeatureEnabled('sessions.direct');
+    const [unifiedHistory, setUnifiedHistory] = useLocalSettingMutable('sessionsListUnifiedDirectHistory');
     const [sessionListFolderSortModeV1, setSessionListFolderSortModeV1] = useLocalSettingMutable('sessionListFolderSortModeV1');
     const [sessionsRightPaneDefaultOpen, setSessionsRightPaneDefaultOpen] = useLocalSettingMutable('sessionsRightPaneDefaultOpen');
     const [uiMultiPanePanelsEnabled] = useLocalSettingMutable('uiMultiPanePanelsEnabled');
@@ -684,6 +687,25 @@ export default React.memo(function SessionSettingsScreen() {
                     items={groupingMenuItems}
                     onSelect={(itemId) => selectGrouping(itemId, 'inactive')}
                 />
+                {directSessionsEnabled && (
+                    <Item
+                        testID="settings-session-unifiedDirectHistory"
+                        title={t('directSessions.unifiedHistory')}
+                        titleLines={2}
+                        subtitle={t('directSessions.unifiedHistorySubtitle')}
+                        subtitleLines={0}
+                        icon={<Icon name="clock-counter-clockwise" size={29} color={theme.colors.accent.blue} />}
+                        rightElement={
+                            <Switch
+                                accessibilityLabel={t('directSessions.unifiedHistory')}
+                                value={unifiedHistory}
+                                onValueChange={setUnifiedHistory}
+                            />
+                        }
+                        onPress={() => setUnifiedHistory(!unifiedHistory)}
+                        showChevron={false}
+                    />
+                )}
                 <Item
                     testID="settings-session-worktreeGrouping"
                     title={t('settingsFeatures.sessionListGroupGitWorktrees')}

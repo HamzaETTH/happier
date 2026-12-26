@@ -6702,6 +6702,8 @@ export const fr: TranslationStructure = {
     directSessions: {
         browseTitle: 'Parcourir les sessions provider',
         browseOpenExisting: 'Parcourir les sessions provider',
+        unifiedHistory: "Historique Direct unifié",
+        unifiedHistorySubtitle: "Sur cet appareil, afficher les sessions de toutes les machines en ligne dans l’onglet Direct",
         browseActionSubtitle: 'Choisis une machine, un provider et une session pour l’ouvrir ici.',
         browseFiltersTitle: 'Sélectionner la source',
         browseMachines: 'Machines',

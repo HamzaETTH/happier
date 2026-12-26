@@ -288,7 +288,7 @@ const SidebarMainViewContent = React.memo(function SidebarMainViewContent({
     pathname: string;
 }>) {
     const { theme } = useUnistyles();
-    const { directSessionsEnabled, storageKind, storageFilter, setStorageKind } = useSessionListStorageKind();
+    const { directSessionsEnabled, storageKind, storageFilter, setStorageKind, showDirectFeed, toggleLinked } = useSessionListStorageKind();
     const router = useRouter();
     const resolveNewSessionOrdinaryEntryRoute = useResolveNewSessionOrdinaryEntryRoute();
     const activeSessionId = React.useMemo(() => readSessionIdFromPathname(pathname), [pathname]);
@@ -317,20 +317,18 @@ const SidebarMainViewContent = React.memo(function SidebarMainViewContent({
         router.push({ pathname: '/new', params: { draftId, draftOrigin } });
     }, [resolveNewSessionOrdinaryEntryRoute, router]);
 
-    const [showLinked, setShowLinked] = React.useState(false);
-    const toggleLinked = React.useCallback(() => setShowLinked(previous => !previous), []);
     const storageChrome = (
         <SessionsListStorageChrome
             directSessionsEnabled={directSessionsEnabled}
             storageKind={storageKind}
             onSelectStorageKind={setStorageKind}
-            showLinked={showLinked}
+            showLinked={!showDirectFeed}
             onToggleLinked={toggleLinked}
         />
     );
 
     let content: React.ReactNode;
-    if (directSessionsEnabled && storageKind === 'direct' && !showLinked) {
+    if (showDirectFeed) {
         content = (
             <View style={styles.sidebarContainer}>
                 {storageChrome}

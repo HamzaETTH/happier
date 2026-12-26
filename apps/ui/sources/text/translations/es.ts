@@ -7077,6 +7077,8 @@ export const es: TranslationStructure = {
   directSessions: {
     browseTitle: "Explorar sesiones del proveedor",
     browseOpenExisting: "Explorar sesiones del proveedor",
+    unifiedHistory: "Historial unificado de sesiones directas",
+    unifiedHistorySubtitle: "Mostrar las sesiones de todas las máquinas en línea en la pestaña Directas de este dispositivo",
     browseActionSubtitle: "Elige una máquina, un proveedor y una sesión para abrirla aquí.",
     browseFiltersTitle: "Seleccionar origen",
     browseMachines: "Máquinas",

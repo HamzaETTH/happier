@@ -6715,6 +6715,8 @@ export const de: TranslationStructure = {
     directSessions: {
         browseTitle: 'Provider-Sessions durchsuchen',
         browseOpenExisting: 'Provider-Sessions durchsuchen',
+        unifiedHistory: "Gemeinsamer Direktverlauf",
+        unifiedHistorySubtitle: "Auf diesem Gerät im Tab „Direkt“ Sitzungen aller verbundenen Rechner anzeigen",
         browseActionSubtitle: 'Wähl Rechner, Provider und Session, um sie hier zu öffnen.',
         browseFiltersTitle: 'Quelle wählen',
         browseMachines: 'Rechner',

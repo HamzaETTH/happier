@@ -6716,6 +6716,8 @@ deps: {
     directSessions: {
         browseTitle: "Explora sessions del proveïdor",
         browseOpenExisting: "Explora sessions del proveïdor",
+        unifiedHistory: "Historial unificat de sessions directes",
+        unifiedHistorySubtitle: "Mostra les sessions de totes les màquines en línia a la pestanya Directes d’aquest dispositiu",
         browseActionSubtitle: "Tria una màquina, un proveïdor i una sessió per obrir-la aquí.",
         browseFiltersTitle: "Selecciona la font",
         browseMachines: "Màquines",

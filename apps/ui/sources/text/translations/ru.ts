@@ -6020,6 +6020,8 @@ export const ru: TranslationStructure = {
   directSessions: {
     browseTitle: "Просмотр сессий провайдера",
     browseOpenExisting: "Просмотр сессий провайдера",
+    unifiedHistory: "Общая история прямых сессий",
+    unifiedHistorySubtitle: "Показывать сессии со всех подключённых машин на вкладке «Прямые» на этом устройстве",
     browseActionSubtitle: "Выберите машину, провайдера и сессию, чтобы открыть её здесь.",
     browseFiltersTitle: "Выберите источник",
     browseMachines: "Машины",
